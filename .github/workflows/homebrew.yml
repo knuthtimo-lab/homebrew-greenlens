@@ -1,0 +1,28 @@
+name: Homebrew formula
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate on macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install formula from this tap
+        run: |
+          brew tap knuthtimo-lab/greenlens "$GITHUB_WORKSPACE"
+          brew install --build-from-source greenlens
+
+      - name: Test and audit formula
+        run: |
+          brew test greenlens
+          brew audit --strict --new --online greenlens
+          brew style --fix --formula greenlens
+          git diff --exit-code
